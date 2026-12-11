@@ -1,0 +1,45 @@
+# Local credentials and private keys
+.env
+.env.*
+!.env.example
+.aws/
+/.agents/
+/.claude/
+/.codex/
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Downloaded models, local inputs and submission artifacts
+/models/
+/data/
+/output/
+/webcam-shirt-demo/store/
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.pdf
+*.pptx
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.mp4
+*.mov
+*.webm
+
+# Evaluation records and generated files
+/webcam-shirt-demo/evaluation/
+/webcam-shirt-demo/README [0-9]*.md
+*.log
+*.tsv
+build/
+/build-vscode/
+node_modules/
+__pycache__/
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>상의 찾기 · CV 데모</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container masthead">
+      <h1 class="wordmark"><a href="/"><span aria-hidden="true" class="mark"></span>상의 찾기</a></h1>
+      <div class="header-actions">
+        <div class="match-mode" id="match-mode" role="group" aria-label="비교 후보" hidden>
+          <button type="button" id="use-product-search" aria-pressed="true" aria-controls="product-panel">상품 검색</button>
+          <button type="button" id="use-demo-reference" aria-pressed="false" aria-controls="camera-panel" hidden>TETRALAND 시연</button>
+          <button type="button" id="use-live-reference" aria-pressed="false" aria-controls="live-evaluation" hidden>세 벌 실측</button>
+        </div>
+        <a class="nav-link" href="#reference-library">참조 사진 <span aria-hidden="true">↘</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="container workspace">
+    <section class="product-panel" id="product-panel" aria-labelledby="product-heading">
+      <h2 id="product-heading" class="visually-hidden">상의 검색</h2>
+      <form id="product-form" class="product-form">
+        <label for="product-brand">브랜드
+          <input id="product-brand" name="brand" value="유니클로" maxlength="80" required>
+        </label>
+        <label for="product-type">종류
+          <select id="product-type" name="type">
+            <option value="반팔 티셔츠" selected>반팔 티셔츠</option>
+            <option value="긴팔 티셔츠">긴팔 티셔츠</option>
+            <option value="맨투맨">맨투맨</option>
+            <option value="후드티">후드티</option>
+            <option value="니트 스웨터">니트 스웨터</option>
+          </select>
+        </label>
+        <label for="product-color">색상 <span>(선택)</span>
+          <select id="product-color" name="color">
+            <option value="" selected>전체</option>
+            <option value="검정">검정</option>
+            <option value="흰색">흰색</option>
+            <option value="회색">회색</option>
+            <option value="다크그레이">다크그레이</option>
+            <option value="네이비">네이비</option>
+            <option value="파랑">파랑</option>
+            <option value="베이지">베이지</option>
+            <option value="빨강">빨강</option>
+            <option value="초록">초록</option>
+            <option value="분홍">분홍</option>
+          </select>
+        </label>
+        <label for="product-print-hint">프린트 단서 <span>(선택)</span>
+          <input id="product-print-hint" name="printHint" maxlength="100" placeholder="예: 74 또는 작은 로고">
+        </label>
+        <button type="submit" class="primary search-submit"><span class="search-glyph" aria-hidden="true"></span><span id="product-submit-label">상품 검색</span></button>
+      </form>
+      <p id="product-feedback" class="feedback" role="status" aria-atomic="true"></p>
+    </section>
+    <section class="studio" aria-label="상의 분석">
+      <div class="camera-panel" id="camera-panel">
+        <div class="panel-heading">
+          <h2>웹캠</h2>
+          <span class="source-status" id="source-status">대기 중</span>
+        </div>
+        <div class="viewport" id="viewport">
+          <video id="video" muted playsinline></video>
+          <canvas id="overlay" aria-hidden="true"></canvas>
+          <div class="empty-video" id="empty-video">
+            <span class="viewfinder" aria-hidden="true"><span></span></span>
+            <p>카메라 또는 영상 선택</p>
+          </div>
+          <div class="search-rehearsal-overlay" id="search-rehearsal-overlay" hidden>
+            <p id="search-rehearsal-cue" role="status" aria-atomic="true"></p>
+            <span id="search-rehearsal-countdown" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="controls">
+          <button type="button" id="camera" class="primary">카메라 켜기</button>
+          <label class="file-button" for="video-file">영상 열기</label>
+          <input class="visually-hidden" type="file" id="video-file" accept="video/*">
+          <select id="sample" aria-label="예제 영상" hidden>
+            <option value="">예제 영상</option>
+            <option value="black">검정 크루넥</option>
+            <option value="white">흰색 AIRism</option>
+            <option value="gray">회색 AIRism</option>
+            <option value="striped">검정 줄무늬 상의</option>
+          </select>
+          <button type="button" id="stop" class="quiet" disabled>중지</button>
+        </div>
+        <div id="search-rehearsal" class="search-rehearsal" role="group" aria-label="상품 검색 자세 안내와 기록">
+          <button type="button" id="search-rehearsal-start" disabled>자세 안내 시작</button>
+          <button type="button" id="search-rehearsal-stop" disabled hidden>안내 종료</button>
+          <button type="button" id="search-rehearsal-download" disabled>기록 저장 (TSV)</button>
+          <p id="search-rehearsal-status" role="status" aria-atomic="true"></p>
+        </div>
+      </div>
+      <aside class="result-panel" aria-labelledby="match-panel-heading">
+        <div class="panel-heading">
+          <h2 id="match-panel-heading">매칭 결과</h2>
+          <div id="match-message" class="match-message" role="status" aria-live="polite" data-kind="empty">검색 대기</div>
+        </div>
+        <div id="match-detail">
+          <div class="comparison">
+            <figure id="match-crop">
+              <div class="preview-slot">
+                <canvas id="crop" hidden aria-label="검출된 상의"></canvas>
+                <span class="preview-placeholder" aria-hidden="true"></span>
+              </div>
+              <figcaption>영상 속 상의</figcaption>
+            </figure>
+            <figure>
+              <div class="preview-slot">
+                <img id="match-image" alt="" hidden>
+                <span class="preview-placeholder" aria-hidden="true"></span>
+              </div>
+              <figcaption id="match-caption">상품 사진</figcaption>
+            </figure>
+          </div>
+          <div class="result-title" id="match-heading" hidden>
+            <h3 id="match-name"></h3>
+            <p id="match-meta" class="match-meta" hidden></p>
+          </div>
+          <div id="match-links" class="match-links" hidden></div>
+        </div>
+        <details class="frame-details" id="product-evidence" hidden>
+          <summary>프레임 근거</summary>
+          <p id="product-evidence-name"></p>
+          <p id="product-evidence-score"></p>
+          <p id="product-evidence-reason"></p>
+        </details>
+      </aside>
+      <section class="pose-check" id="pose-check" aria-labelledby="pose-heading" hidden>
+        <h2 id="pose-heading" class="visually-hidden">착용 자세 확인</h2>
+        <div class="pose-actions">
+          <div class="pose-row">
+            <button type="button" id="check-front" disabled>정면 확인</button>
+            <output id="front-result" aria-label="정면 결과">대기</output>
+          </div>
+          <div class="pose-row">
+            <button type="button" id="check-turned" disabled>회전 확인</button>
+            <output id="turned-result" aria-label="회전 결과">대기</output>
+          </div>
+        </div>
+        <details class="pose-evidence" id="pose-evidence" hidden>
+          <summary>프레임 근거</summary>
+          <details class="frame-details" id="front-details" hidden>
+            <summary>정면 프레임별 근거</summary>
+            <table><thead><tr><th>프레임</th><th>정면 기준</th><th>착용 기준</th><th>각도 보정</th><th>화면 판정</th></tr></thead>
+              <tbody id="front-frames"></tbody></table>
+          </details>
+          <details class="frame-details" id="turned-details" hidden>
+            <summary>회전 프레임별 근거</summary>
+            <table><thead><tr><th>프레임</th><th>정면 기준</th><th>착용 기준</th><th>각도 보정</th><th>화면 판정</th></tr></thead>
+              <tbody id="turned-frames"></tbody></table>
+          </details>
+          <p>기본 기준은 ORB 12점, 종합 0.53, 색상 0.55입니다. 기하 보정은 일치점 8개 및 70% 이상, 종합 0.55, 색상 0.45를 적용합니다.</p>
+        </details>
+      </section>
+      <section class="live-evaluation" id="live-evaluation" aria-labelledby="live-evaluation-heading" hidden>
+        <h2 id="live-evaluation-heading">실측 비교</h2>
+        <div class="live-evaluation-controls">
+          <label for="live-garment">입은 옷
+            <select id="live-garment">
+              <option value="tetraland-481514-08">TETRALAND 회색</option>
+              <option value="spao-sprpg24c62-white">SPAO 흰색</option>
+              <option value="yale-2517087-navy">YALE 남색</option>
+            </select>
+          </label>
+          <label for="live-exclusion">후보 제외
+            <select id="live-exclusion">
+              <option value="">없음</option>
+              <option value="tetraland-481514-08">TETRALAND 회색</option>
+              <option value="spao-sprpg24c62-white">SPAO 흰색</option>
+              <option value="yale-2517087-navy">YALE 남색</option>
+            </select>
+          </label>
+          <button class="primary" type="button" id="live-start" disabled>측정 시작</button>
+          <button type="button" id="live-repeat" disabled>3세트 반복 시험</button>
+          <button type="button" id="live-expiry" disabled>1.5초 만료 시험</button>
+          <button type="button" id="live-stop" disabled>측정 종료</button>
+          <button type="button" id="live-download" disabled>기록 저장 (TSV)</button>
+        </div>
+        <p class="live-evaluation-status live-repeat-cue"><span id="live-cue" role="status">카메라를 켜고 입은 옷을 선택하세요.</span> <span id="live-countdown" aria-hidden="true"></span></p>
+        <details class="frame-details" id="live-results" hidden>
+          <summary>측정 결과</summary>
+          <ul id="live-first-confirmation" aria-label="첫 DB 확인"></ul>
+          <table>
+            <thead><tr><th scope="col">회차</th><th scope="col">입은 옷</th><th scope="col">구간</th><th scope="col">판정 수</th><th scope="col">기존 정답</th><th scope="col">개선 정답</th><th scope="col">기존 / 개선 오표시</th></tr></thead>
+            <tbody id="live-results-rows"></tbody>
+          </table>
+          <p>표시 시간은 판정 간격을 합산한 근삿값입니다. 일반 측정은 퇴장 안내 후 1.25초, 반복 시험은 사람이 처음 미검출되기 전까지를 퇴장 집계에서 제외합니다.</p>
+        </details>
+      </section>
+      <section class="live-evaluation" id="yale-capture" aria-labelledby="yale-capture-heading" hidden>
+        <h2 id="yale-capture-heading">YALE 독립 검증</h2>
+        <div class="yale-capture-controls">
+          <button type="button" id="yale-photo" disabled>정면 참조 촬영</button>
+          <button type="button" id="yale-record" disabled>검증 영상 녹화</button>
+          <button type="button" id="yale-record-stop" disabled>녹화 종료</button>
+          <button type="button" id="yale-replay" disabled>녹화 영상 검사</button>
+          <button type="button" id="yale-download-video" disabled>영상 저장</button>
+        </div>
+        <p class="live-evaluation-status yale-recording-cue"><span id="yale-capture-cue" role="status">YALE 남색을 입고 카메라를 켜세요.</span> <span id="yale-capture-countdown" aria-hidden="true"></span></p>
+      </section>
+    </section>
+    <section class="product-results-panel" id="product-results-panel" aria-labelledby="search-results-heading" hidden>
+      <h2 id="search-results-heading">검색 후보</h2>
+      <div class="product-grid" id="product-results"></div>
+      <details class="product-skips" id="product-skips" hidden>
+        <summary id="product-skip-summary"></summary>
+        <ul id="product-skip-list"></ul>
+      </details>
+    </section>
+    <details class="reference-library" id="reference-library">
+      <summary>참조 사진</summary>
+      <section class="catalog-section" aria-labelledby="catalog-heading">
+        <div class="section-heading">
+          <h2 id="catalog-heading">등록된 상의 <span id="catalog-count"></span></h2>
+          <a href="#register">상의 추가</a>
+        </div>
+        <div class="catalog" id="catalog"></div>
+      </section>
+      <section class="registration" id="register" aria-labelledby="register-heading">
+        <div>
+          <h2 id="register-heading">참조 사진 등록</h2>
+          <p>같은 상의 사진 최대 3장</p>
+        </div>
+        <form id="search-form" class="search-form">
+          <label for="query">Wikimedia Commons 이미지 검색</label>
+          <div class="input-row">
+            <input id="query" type="search" name="q" required minlength="2" maxlength="120"
+                   placeholder="예: blue T-shirt">
+            <button class="primary" type="submit">검색</button>
+          </div>
+          <p class="feedback" id="search-feedback" role="status"></p>
+        </form>
+        <div id="search-results" class="search-results"></div>
+        <form id="register-form" class="register-form">
+          <div class="fields">
+            <label for="name">등록 이름
+              <input id="name" name="name" maxlength="160" required placeholder="예: 네이비 줄무늬 반팔">
+            </label>
+            <label for="source">상품 페이지 주소 <span>(선택)</span>
+              <input id="source" name="source" type="url" maxlength="2000" placeholder="https://">
+            </label>
+          </div>
+          <div class="register-actions">
+            <label for="upload" class="upload-label">사진 업로드 <span>JPG, PNG, WebP · 장당 6 MB</span>
+              <input id="upload" name="upload" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            </label>
+            <button class="primary" type="submit">상의 등록</button>
+          </div>
+          <p class="feedback" id="register-feedback" role="status"></p>
+        </form>
+      </section>
+    </details>
+  </main>
+</body>
+</html>
