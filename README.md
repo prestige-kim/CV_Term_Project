@@ -35,8 +35,6 @@ curl -fL 'https://huggingface.co/Xenova/segformer_b0_clothes/resolve/c336e8a/onn
 
 브라우저에서 [로컬 앱 열기](http://127.0.0.1:4173/)를 선택하세요. 모델을 다른 위치에 두었다면 `SHIRT_PERSON_MODEL`과 `SHIRT_CLOTHES_MODEL`에 각각 절대 경로를 지정할 수 있습니다.
 
-모델별 이용 조건은 배포처를 따릅니다. [YOLOv5 v7.0](https://github.com/ultralytics/yolov5/releases/tag/v7.0) · [SegFormer 모델 카드](https://huggingface.co/mattmdjaga/segformer_b0_clothes) · [SegFormer ONNX 배포처](https://huggingface.co/Xenova/segformer_b0_clothes)
-
 ## 사용 방법
 
 ### 내 사진으로 비교
@@ -72,3 +70,16 @@ node --test webcam-shirt-demo/tests/*.test.mjs
 ```
 
 로컬 설정, 다운로드한 모델, 원본 사진·영상, 검색 캐시, 평가 기록 및 제출 산출물은 Git에서 제외합니다.
+
+## 라이선스
+
+프로젝트에서 작성한 소스 코드와 문서는 [MIT 라이선스](LICENSE)로 배포합니다.
+
+앱에서 사용하는 ONNX 가중치는 배포처에서 별도로 내려받습니다. 아래 표는 설치 명령에 지정된 모델의 라이선스 출처입니다.
+
+| 모델 | 라이선스 근거 | 배포처 |
+| --- | --- | --- |
+| YOLOv5n v7.0 ONNX | v7.0 태그의 GNU GPL v3 [라이선스 원문](https://github.com/ultralytics/yolov5/blob/v7.0/LICENSE) | [Ultralytics v7.0 릴리스](https://github.com/ultralytics/yolov5/releases/tag/v7.0) |
+| SegFormer B0 Clothes ONNX (`c336e8a`) | 원본 모델 카드에 MIT 표기 [mattmdjaga 모델 카드](https://huggingface.co/mattmdjaga/segformer_b0_clothes) | [Xenova ONNX 변환본](https://huggingface.co/Xenova/segformer_b0_clothes) |
+
+가중치를 앱에 포함해 재배포할 때는 해당 모델의 라이선스 조건도 적용됩니다.
